@@ -34,18 +34,33 @@ function strandY(strand, x) {
   return HEIGHT / 2 + broadWave + smallWave;
 }
 
-function pathFor(strand, startX = START_X, endX = END_X, step = 3) {
+function pointsFor(strand, startX = START_X, endX = END_X, step = 3) {
   const points = [];
 
   for (let x = startX; x < endX; x += step) {
-    points.push([x, strandY(strand, x)]);
+    points.push([Number(x.toFixed(1)), Number(strandY(strand, x).toFixed(1))]);
   }
 
-  points.push([endX, strandY(strand, endX)]);
+  points.push([Number(endX.toFixed(1)), Number(strandY(strand, endX).toFixed(1))]);
 
+  return points;
+}
+
+function pathFromPoints(points) {
   return points
     .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`)
     .join(" ");
+}
+
+function pathFor(strand, startX = START_X, endX = END_X, step = 3) {
+  return pathFromPoints(pointsFor(strand, startX, endX, step));
+}
+
+function lengthOf(points) {
+  return points.slice(1).reduce((length, [x, y], index) => {
+    const [previousX, previousY] = points[index];
+    return length + Math.hypot(x - previousX, y - previousY);
+  }, 0);
 }
 
 function crossingsBetween(first, second) {
@@ -72,7 +87,9 @@ function line(path, stroke, width, opacity = 1, extra = "", lineCap = "round") {
 }
 
 function renderWeave(themeName, colors) {
-  const fullPaths = Array.from({ length: STRAND_COUNT }, (_, strand) => pathFor(strand));
+  const fullPathPoints = Array.from({ length: STRAND_COUNT }, (_, strand) => pointsFor(strand));
+  const fullPaths = fullPathPoints.map(pathFromPoints);
+  const accentPathLength = lengthOf(fullPathPoints[ACCENT_STRAND]).toFixed(2);
   const baseThreads = fullPaths
     .filter((_, strand) => strand !== ACCENT_STRAND)
     .map((path, strand) => {
@@ -106,20 +123,20 @@ function renderWeave(themeName, colors) {
     <mask id="base-thread-cutouts-${themeName}" x="0" y="0" width="${WIDTH}" height="${HEIGHT}" maskUnits="userSpaceOnUse">
       <rect width="${WIDTH}" height="${HEIGHT}" fill="#ffffff"/>
       <g mask="url(#accent-underpasses-${themeName})">
-        ${line(fullPaths[ACCENT_STRAND], "#000000", 10, 1, 'class="draw" pathLength="1"', "butt")}
+        ${line(fullPaths[ACCENT_STRAND], "#000000", 10, 1, 'class="draw"', "butt")}
       </g>
     </mask>
   </defs>
   <style>
     .draw {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
+      stroke-dasharray: ${accentPathLength};
+      stroke-dashoffset: ${accentPathLength};
       animation: draw-thread 8s cubic-bezier(.65, 0, .35, 1) infinite;
     }
 
     @keyframes draw-thread {
       0%, 2.5% {
-        stroke-dashoffset: 1;
+        stroke-dashoffset: ${accentPathLength};
         opacity: 1;
       }
 
@@ -134,7 +151,7 @@ function renderWeave(themeName, colors) {
       }
 
       100% {
-        stroke-dashoffset: 1;
+        stroke-dashoffset: ${accentPathLength};
         opacity: 0;
       }
     }
@@ -151,7 +168,7 @@ function renderWeave(themeName, colors) {
       ${baseThreads}
     </g>
     <g mask="url(#accent-underpasses-${themeName})">
-      ${line(fullPaths[ACCENT_STRAND], colors.accent, 4, 1, 'class="draw" pathLength="1"')}
+      ${line(fullPaths[ACCENT_STRAND], colors.accent, 4, 1, 'class="draw"')}
     </g>
   </g>
 </svg>
