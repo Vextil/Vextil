@@ -1,0 +1,145 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = dirname(scriptDirectory);
+const assetsDirectory = join(repositoryRoot, "assets");
+
+const WIDTH = 1200;
+const HEIGHT = 184;
+const START_X = 20;
+const END_X = WIDTH - START_X;
+const STRAND_COUNT = 5;
+const ACCENT_STRAND = 2;
+
+const themes = {
+  light: {
+    background: "#ffffff",
+    foreground: "#1f2328",
+    accent: "#c73e2f",
+  },
+  dark: {
+    background: "#0d1117",
+    foreground: "#f0f6fc",
+    accent: "#ff7b72",
+  },
+};
+
+const strandOpacity = [0.32, 0.5, 1, 0.68, 0.42];
+
+function strandY(strand, x) {
+  const progress = (x - START_X) / (END_X - START_X);
+  const phase = (strand / STRAND_COUNT) * Math.PI * 2;
+  const broadWave = Math.sin(progress * Math.PI * 3.4 + phase) * 53;
+  const smallWave = Math.sin(progress * Math.PI * 7.2 - phase * 0.55) * 7;
+  return HEIGHT / 2 + broadWave + smallWave;
+}
+
+function pathFor(strand, startX = START_X, endX = END_X, step = 3) {
+  const points = [];
+
+  for (let x = startX; x < endX; x += step) {
+    points.push([x, strandY(strand, x)]);
+  }
+
+  points.push([endX, strandY(strand, endX)]);
+
+  return points
+    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(" ");
+}
+
+function crossingsBetween(first, second) {
+  const crossings = [];
+  let previousX = START_X;
+  let previousDifference = strandY(first, previousX) - strandY(second, previousX);
+
+  for (let x = START_X + 1; x <= END_X; x += 1) {
+    const difference = strandY(first, x) - strandY(second, x);
+
+    if (Math.sign(difference) !== Math.sign(previousDifference)) {
+      crossings.push((previousX + x) / 2);
+    }
+
+    previousX = x;
+    previousDifference = difference;
+  }
+
+  return crossings;
+}
+
+function line(path, stroke, width, opacity = 1, extra = "", lineCap = "round") {
+  return `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="${lineCap}" stroke-linejoin="round" opacity="${opacity}" ${extra}/>`;
+}
+
+function renderWeave(themeName, colors) {
+  const fullPaths = Array.from({ length: STRAND_COUNT }, (_, strand) => pathFor(strand));
+  const baseThreads = fullPaths
+    .filter((_, strand) => strand !== ACCENT_STRAND)
+    .map((path, strand) => {
+      const originalStrand = strand < ACCENT_STRAND ? strand : strand + 1;
+      return line(path, colors.foreground, 3, strandOpacity[originalStrand]);
+    })
+    .join("\n    ");
+
+  const underpassMaskCuts = [];
+
+  for (let strand = 0; strand < STRAND_COUNT; strand += 1) {
+    if (strand === ACCENT_STRAND) continue;
+
+    crossingsBetween(ACCENT_STRAND, strand).forEach((crossingX, index) => {
+      if (index % 2 !== strand % 2) return;
+
+      const startX = Math.max(START_X, crossingX - 15);
+      const endX = Math.min(END_X, crossingX + 15);
+      const crossingPath = pathFor(strand, startX, endX, 1);
+      underpassMaskCuts.push(line(crossingPath, "#000000", 11));
+    });
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  <defs>
+    <mask id="accent-underpasses-${themeName}" x="0" y="0" width="${WIDTH}" height="${HEIGHT}" maskUnits="userSpaceOnUse">
+      <rect width="${WIDTH}" height="${HEIGHT}" fill="#ffffff"/>
+      ${underpassMaskCuts.join("\n      ")}
+    </mask>
+  </defs>
+  <style>
+    .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw-thread 2.8s cubic-bezier(.65, 0, .35, 1) .2s 1 forwards;
+    }
+
+    @keyframes draw-thread {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .draw {
+        animation: none;
+        stroke-dashoffset: 0;
+      }
+    }
+  </style>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="${colors.background}"/>
+  <g aria-hidden="true">
+    ${baseThreads}
+    <g mask="url(#accent-underpasses-${themeName})">
+      ${line(fullPaths[ACCENT_STRAND], colors.background, 10, 1, 'class="draw" pathLength="1"', "butt")}
+      ${line(fullPaths[ACCENT_STRAND], colors.accent, 4, 1, 'class="draw" pathLength="1"')}
+    </g>
+  </g>
+</svg>
+`;
+}
+
+await mkdir(assetsDirectory, { recursive: true });
+
+for (const [themeName, colors] of Object.entries(themes)) {
+  const outputPath = join(assetsDirectory, `weave-${themeName}.svg`);
+  await writeFile(outputPath, renderWeave(themeName, colors), "utf8");
+  console.log(`generated ${outputPath}`);
+}

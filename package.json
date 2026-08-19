@@ -1,0 +1,9 @@
+{
+  "name": "vextil-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-profile.mjs",
+    "check": "npm run build && git diff --exit-code -- assets"
+  }
+}
