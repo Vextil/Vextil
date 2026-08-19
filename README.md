@@ -1,12 +1,12 @@
-# Joaquín Cuitiño
-
-I'm a software engineer from Montevideo, Uruguay. My work moves between web products, native software, and game technology.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vextil/Vextil/main/assets/weave-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Vextil/Vextil/main/assets/weave-light.svg">
   <img width="100%" alt="Five threads crossing over and under one another" src="https://raw.githubusercontent.com/Vextil/Vextil/main/assets/weave-light.svg">
 </picture>
+
+<br>
+
+I'm a software engineer from Montevideo, Uruguay. My work moves between web products, native software, and game technology.
 
 ## Selected work
 

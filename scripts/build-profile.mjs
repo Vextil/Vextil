@@ -15,12 +15,10 @@ const ACCENT_STRAND = 2;
 
 const themes = {
   light: {
-    background: "#ffffff",
     foreground: "#1f2328",
     accent: "#c73e2f",
   },
   dark: {
-    background: "#0d1117",
     foreground: "#f0f6fc",
     accent: "#ff7b72",
   },
@@ -105,16 +103,40 @@ function renderWeave(themeName, colors) {
       <rect width="${WIDTH}" height="${HEIGHT}" fill="#ffffff"/>
       ${underpassMaskCuts.join("\n      ")}
     </mask>
+    <mask id="base-thread-cutouts-${themeName}" x="0" y="0" width="${WIDTH}" height="${HEIGHT}" maskUnits="userSpaceOnUse">
+      <rect width="${WIDTH}" height="${HEIGHT}" fill="#ffffff"/>
+      <g mask="url(#accent-underpasses-${themeName})">
+        ${line(fullPaths[ACCENT_STRAND], "#000000", 10, 1, 'class="draw" pathLength="1"', "butt")}
+      </g>
+    </mask>
   </defs>
   <style>
     .draw {
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      animation: draw-thread 2.8s cubic-bezier(.65, 0, .35, 1) .2s 1 forwards;
+      animation: draw-thread 8s cubic-bezier(.65, 0, .35, 1) infinite;
     }
 
     @keyframes draw-thread {
-      to { stroke-dashoffset: 0; }
+      0%, 2.5% {
+        stroke-dashoffset: 1;
+        opacity: 1;
+      }
+
+      37.5%, 87.5% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+
+      95% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+      }
+
+      100% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -124,11 +146,11 @@ function renderWeave(themeName, colors) {
       }
     }
   </style>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="${colors.background}"/>
   <g aria-hidden="true">
-    ${baseThreads}
+    <g mask="url(#base-thread-cutouts-${themeName})">
+      ${baseThreads}
+    </g>
     <g mask="url(#accent-underpasses-${themeName})">
-      ${line(fullPaths[ACCENT_STRAND], colors.background, 10, 1, 'class="draw" pathLength="1"', "butt")}
       ${line(fullPaths[ACCENT_STRAND], colors.accent, 4, 1, 'class="draw" pathLength="1"')}
     </g>
   </g>

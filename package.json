@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-profile.mjs",
-    "check": "npm run build && git diff --exit-code -- assets"
+    "check": "npm run build && node scripts/check-profile.mjs && git diff --exit-code -- assets"
   }
 }
