@@ -16,7 +16,7 @@ I'm part of **[Snack](https://snack.onl)**, a small software studio in Uruguay w
 
 ### [Woven](https://github.com/woven-engine)
 
-A code-authored game engine using Swift as a scripting language. Multiplayer stays out of your gameplay code, you write the game once and Woven runs it offline or online and handles prediction, rollback, replay, late join, reconnect, and desync detection for you. In close development, nearing release.
+A code-authored game engine using Swift as a scripting language. Multiplayer stays out of your gameplay code, you write the game once and Woven runs it offline or online and handles prediction, rollback, replay, late join, reconnect, and desync detection for you. Currently in closed development.
 
 ### [Loom](https://loomgui.com)
 
