@@ -10,6 +10,10 @@ I'm a software engineer from Montevideo, Uruguay. My work moves between web prod
 
 ## Selected work
 
+### [Snack](https://snack.onl)
+
+I'm part of **[Snack](https://snack.onl)**, a small software studio in Uruguay where we build great products.
+
 ### [Woven](https://github.com/woven-engine)
 
 A code-authored game engine using Swift as a scripting language. Multiplayer stays out of your gameplay code, you write the game once and Woven runs it offline or online and handles prediction, rollback, replay, late join, reconnect, and desync detection for you. In close development, nearing release.
@@ -17,7 +21,3 @@ A code-authored game engine using Swift as a scripting language. Multiplayer sta
 ### [Loom](https://loomgui.com)
 
 A UI framework for Unity games built with real HTML, CSS, and TypeScript. It renders on the GPU, hot reloads, and talks to C# through a typed bridge.
-
-### [Snack](https://snack.onl)
-
-I also build product software at **[Snack](https://snack.onl)**, a small software studio in Uruguay.
